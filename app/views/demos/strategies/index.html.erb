@@ -1,0 +1,46 @@
+<% content_for :title, "Стратегии кеширования Service Worker" %>
+
+<section class="space-y-6">
+  <header class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight">SW Cache Strategies</h1>
+    <p class="text-slate-600">
+      Три классические стратегии turbo-offline. На каждой странице видны server time / request id / visits —
+      по их изменению между заходами видно, ходим ли мы в сеть или отдаём из кеша.
+    </p>
+  </header>
+
+  <ul class="grid gap-4">
+    <li>
+      <%= link_to demos_strategies_network_first_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Network First</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Сначала сеть, кеш как fallback. Свежесть важнее скорости.
+        </p>
+        <p class="text-xs font-mono text-slate-400 mt-2">handlers.networkFirst({ networkTimeout: 2 })</p>
+      <% end %>
+    </li>
+
+    <li>
+      <%= link_to demos_strategies_cache_first_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Cache First</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Сначала кеш, в сеть только если пусто. Скорость важнее свежести.
+        </p>
+        <p class="text-xs font-mono text-slate-400 mt-2">handlers.cacheFirst({ maxAge })</p>
+      <% end %>
+    </li>
+
+    <li>
+      <%= link_to demos_strategies_stale_while_revalidate_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Stale While Revalidate</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Мгновенно из кеша + параллельный refresh. Старая версия живёт ровно один заход.
+        </p>
+        <p class="text-xs font-mono text-slate-400 mt-2">handlers.staleWhileRevalidate({ maxAge })</p>
+      <% end %>
+    </li>
+  </ul>
+</section>

@@ -1,0 +1,36 @@
+<% content_for :title, @strategy_title %>
+
+<section class="space-y-6">
+  <header class="space-y-2">
+    <p class="text-xs font-mono uppercase tracking-wider text-slate-500"><%= @strategy_rule %></p>
+    <h1 class="text-3xl font-bold tracking-tight"><%= @strategy_title %></h1>
+  </header>
+
+  <div class="grid grid-cols-3 gap-3">
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Server time</div>
+      <div class="mt-1 font-mono text-lg"><%= @server_time %></div>
+    </div>
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Request id</div>
+      <div class="mt-1 font-mono text-lg"><%= @request_id %></div>
+    </div>
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Visits</div>
+      <div class="mt-1 font-mono text-lg"><%= @visit_count %></div>
+    </div>
+  </div>
+
+  <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-lg text-sm text-indigo-900">
+    <%= @strategy_meta %>
+  </div>
+
+  <div class="flex gap-3">
+    <% unless hotwire_native_app? %>
+      <%= link_to "← К списку стратегий", demos_strategies_path,
+            class: "px-4 py-2 bg-white border border-slate-300 rounded-md text-sm hover:bg-slate-50" %>
+    <% end %>
+    <%= link_to "↻ Открыть снова", url_for,
+          class: "px-4 py-2 bg-slate-900 text-white rounded-md text-sm hover:bg-slate-800" %>
+  </div>
+</section>

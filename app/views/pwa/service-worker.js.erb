@@ -1,0 +1,132 @@
+importScripts("<%= javascript_url("turbo-offline-umd.min") %>")
+
+const OFFLINE_URL = "<%= offline_path %>"
+
+function networkWithOfflineFallback({ timeout = 3 } = {}) {
+  return {
+    async handle(request) {
+      const controller = new AbortController()
+      const networkPromise = fetch(request, {
+        referrer: request.referrer,
+        signal: controller.signal
+      }).catch((error) => {
+        console.warn(`${error} fetching ${request.url}, serving offline page`)
+        return "__ERROR__"
+      })
+      const timeoutPromise = new Promise((resolve) =>
+        setTimeout(() => resolve("__TIMEOUT__"), timeout * 1000)
+      )
+
+      const result = await Promise.race([networkPromise, timeoutPromise])
+      if (result !== "__TIMEOUT__" && result !== "__ERROR__") {
+        return { response: result, afterHandlePromise: Promise.resolve() }
+      }
+      if (result === "__TIMEOUT__") {
+        console.debug(`Network timeout after ${timeout}s for ${request.url}, serving offline page`)
+        controller.abort()
+      }
+
+      const offline =
+        (await caches.match(OFFLINE_URL, { ignoreVary: true })) ||
+        new Response("<h1>Нет соединения</h1>", {
+          status: 503,
+          headers: { "Content-Type": "text/html; charset=utf-8" }
+        })
+      return { response: offline, afterHandlePromise: Promise.resolve() }
+    },
+    async saveToCache() {}
+  }
+}
+
+const wantsDynamicContent = (request) => {
+  const accept = request.headers.get("accept") || ""
+  return accept.includes("text/html") ||
+         accept.includes("text/vnd.turbo-stream.html") ||
+         accept.includes("application/json")
+}
+
+TurboOffline.addRule({
+  match: new RegExp(`${OFFLINE_URL}$`),
+  handler: TurboOffline.handlers.cacheFirst({
+    cacheName: "offline-page",
+    maxAge: 60 * 60 * 24 * 7
+  })
+})
+
+TurboOffline.addRule({
+  match: (request) =>
+    /\/demos\/offline_fallback/.test(request.url) && wantsDynamicContent(request),
+  handler: networkWithOfflineFallback({ timeout: 3 })
+})
+
+TurboOffline.addRule({
+  match: /\/demos\/strategies\/network_first$/,
+  handler: TurboOffline.handlers.networkFirst({
+    cacheName: "strategy-network-first",
+    maxAge: 60 * 60 * 24,
+    networkTimeout: 2
+  })
+})
+
+TurboOffline.addRule({
+  match: /\/demos\/strategies\/cache_first$/,
+  handler: TurboOffline.handlers.cacheFirst({
+    cacheName: "strategy-cache-first",
+    maxAge: 60 * 60 * 24
+  })
+})
+
+TurboOffline.addRule({
+  match: /\/demos\/strategies\/stale_while_revalidate$/,
+  handler: TurboOffline.handlers.staleWhileRevalidate({
+    cacheName: "strategy-stale-while-revalidate",
+    maxAge: 60 * 60 * 24
+  })
+})
+
+
+TurboOffline.addRule({
+  match: /\/demos(\/|$)/,
+  except: /\/demos\/html\/(no_cache|turbo_cache)$/,
+  handler: TurboOffline.handlers.staleWhileRevalidate({
+    cacheName: "pages",
+    maxAge: 60 * 60 * 24,
+    maxEntrySize: 1024 * 1024
+  })
+})
+
+TurboOffline.addRule({
+  match: /\/assets\/.+[-\.][0-9a-f]+\.(js|css)$/,
+  handler: TurboOffline.handlers.cacheFirst({
+    cacheName: "assets",
+    maxAge: 60 * 60 * 24 * 7,
+    maxEntrySize: 1024 * 1024
+  })
+})
+
+TurboOffline.addRule({
+  match: /\/media\/.+\.(png|jpe?g|gif|webp|svg|mp3|mp4|webm|ogg)$/,
+  handler: TurboOffline.handlers.cacheFirst({
+    cacheName: "media",
+    maxAge: 60 * 60 * 24 * 7,
+    maxEntrySize: 50 * 1024 * 1024
+  })
+})
+
+TurboOffline.serviceWorker.reloadManifest = async ({ src }) => {
+  const sw = TurboOffline.serviceWorker
+
+  const response = await fetch(src, { cache: "no-store" })
+  if (!response.ok) throw new Error(`Manifest not loaded: ${response.status}`)
+
+  const pages = await response.json()
+  const urls = pages.map((page) => page.url)
+
+  await sw.preloadResources({ urls })
+}
+
+self.addEventListener("activate", (event) => {
+    event.waitUntil(self.clients.claim())
+})
+
+TurboOffline.start()

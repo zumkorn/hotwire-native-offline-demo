@@ -1,0 +1,35 @@
+<% content_for :title, "HTML — стратегии кеширования" %>
+
+<section class="space-y-6">
+  <header class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight">HTML</h1>
+    <p class="text-slate-600">
+      Две страницы с одинаковым содержимым, но разным поведением Turbo cache.
+      На каждой странице видны серверный таймстамп, request id и счётчик визитов —
+      по ним и сравниваем поведение.
+    </p>
+  </header>
+
+  <ul class="grid gap-4">
+    <li>
+      <%= link_to demos_html_no_cache_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">3.1 — Без Turbo snapshot</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          <code class="font-mono text-xs">meta turbo-cache-control="no-cache"</code> — Turbo не сохраняет snapshot в RAM, каждый клик идёт в сеть.
+        </p>
+      <% end %>
+    </li>
+
+    <li>
+      <%= link_to demos_html_turbo_cache_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">3.2 — Стандартный Turbo cache</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          In-memory snapshot: мгновенный preview из RAM + тихий refresh с сервера. Живёт пока работает приложение.
+        </p>
+      <% end %>
+    </li>
+
+  </ul>
+</section>

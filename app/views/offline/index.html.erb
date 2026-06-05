@@ -1,0 +1,31 @@
+<% content_for :title, "Нет соединения" %>
+
+<section class="space-y-6 text-center">
+  <div class="text-6xl">📡</div>
+
+  <header class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight">Нет соединения</h1>
+    <p class="text-slate-600">
+      Сервер не ответил вовремя, поэтому Service Worker показал эту страницу.
+      Проверьте интернет и попробуйте снова.
+    </p>
+  </header>
+
+  <div class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900 text-left">
+    Эту страницу SW отдал из кеша вместо динамического запроса (html / turbo_stream / json),
+    который не уложился в <code class="font-mono">networkTimeout</code>.
+  </div>
+
+  <div class="flex justify-center gap-3">
+    <%# href="" перезагружает ТЕКУЩИЙ url: страница статична в кеше и не знает,
+        вместо какого запроса её показали, поэтому просто повторяем тот же запрос. %>
+    <a href="" data-turbo="false"
+       class="px-4 py-2 bg-slate-900 text-white rounded-md text-sm hover:bg-slate-800">
+      ↻ Попробовать снова
+    </a>
+    <% unless hotwire_native_app? %>
+      <%= link_to "← К списку демо", demos_path,
+            class: "px-4 py-2 bg-white border border-slate-300 rounded-md text-sm hover:bg-slate-50" %>
+    <% end %>
+  </div>
+</section>

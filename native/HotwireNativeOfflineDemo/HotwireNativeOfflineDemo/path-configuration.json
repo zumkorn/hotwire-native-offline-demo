@@ -1,0 +1,21 @@
+{
+  "settings": {},
+  "rules": [
+    {
+      "patterns": [
+        ".*"
+      ],
+      "properties": {
+        "context": "default"
+      }
+    },
+    {
+      "patterns": [
+        "/demos/media/native$"
+      ],
+      "properties": {
+        "view-controller": "native-player"
+      }
+    }
+  ]
+}

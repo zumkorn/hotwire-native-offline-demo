@@ -1,0 +1,54 @@
+<% content_for :title, "Media — офлайн-кеш" %>
+
+<section class="space-y-6">
+  <header class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight">Media</h1>
+    <p class="text-slate-600">
+      Картинка, аудио и видео из <code class="font-mono">/media</code>. Каждый файл кешируется
+      SW-правилом <code class="font-mono">/media/*</code> и остаётся доступным без сети.
+    </p>
+  </header>
+
+  <ul class="grid gap-4">
+    <li>
+      <%= link_to demos_media_image_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Картинка</h2>
+        <p class="text-sm text-slate-600 mt-1">PNG ~11 МБ. cacheFirst — открывается офлайн.</p>
+        <p class="text-xs font-mono text-slate-400 mt-2">/media/image.png</p>
+      <% end %>
+    </li>
+
+    <li>
+      <%= link_to demos_media_audio_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Аудио</h2>
+        <p class="text-sm text-slate-600 mt-1">MP3 ~9 МБ. Range-запросы из кеша поддержаны.</p>
+        <p class="text-xs font-mono text-slate-400 mt-2">/media/audio.mp3</p>
+      <% end %>
+    </li>
+
+    <li>
+      <%= link_to demos_media_video_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Видео</h2>
+        <p class="text-sm text-slate-600 mt-1">MP4 ~20 МБ (720p). Перемотка из кеша через partial response.</p>
+        <p class="text-xs font-mono text-slate-400 mt-2">/media/video.mp4</p>
+      <% end %>
+    </li>
+
+    <li>
+      <%= link_to demos_media_native_path,
+            class: "block p-5 bg-white border border-slate-200 rounded-lg hover:border-slate-400 transition" do %>
+        <h2 class="text-lg font-semibold">Нативный плеер <span class="text-xs font-normal text-indigo-600">web → native</span></h2>
+        <p class="text-sm text-slate-600 mt-1">Путь перехватывается делегатом и открывает нативный AVPlayer.</p>
+        <p class="text-xs font-mono text-slate-400 mt-2">/demos/media/native</p>
+      <% end %>
+    </li>
+  </ul>
+
+  <% unless hotwire_native_app? %>
+    <%= link_to "← К выбору демо", demos_path,
+          class: "inline-block px-4 py-2 bg-white border border-slate-300 rounded-md text-sm hover:bg-slate-50" %>
+  <% end %>
+</section>

@@ -1,0 +1,51 @@
+<% content_for :title, "Offline Fallback" %>
+
+<section class="space-y-6"
+         data-controller="offline-precache"
+         data-offline-precache-urls-value='<%= [offline_path].to_json %>'>
+  <header class="space-y-2">
+    <p class="text-xs font-mono uppercase tracking-wider text-slate-500">networkWithOfflineFallback({ timeout: 3 })</p>
+    <h1 class="text-3xl font-bold tracking-tight">Offline Fallback</h1>
+    <p class="text-slate-600">
+      SW гонит запрос в сеть и параллельно таймер. Кто первый — того и ответ.
+      Если сеть не уложилась в <code class="font-mono">timeout</code> — отдаём <code class="font-mono">/offline</code>.
+    </p>
+  </header>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Server time</div>
+      <div class="mt-1 font-mono text-lg"><%= @server_time %></div>
+    </div>
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Request id</div>
+      <div class="mt-1 font-mono text-lg"><%= @request_id %></div>
+    </div>
+  </div>
+
+  <% if @slow_seconds.positive? %>
+    <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-900">
+      Эта страница ответила за <%= @slow_seconds %> c — успела обогнать таймаут.
+      Поставь задержку больше <code class="font-mono">timeout</code>, чтобы увидеть офлайн-страницу.
+    </div>
+  <% end %>
+
+  <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-lg text-sm text-indigo-900 space-y-2">
+    <p class="font-semibold">Как проверить</p>
+    <p>
+      «Медленно (5 c)» — сервер отвечает дольше таймаута (3 c), и даже при живой сети
+      SW покажет <code class="font-mono">/offline</code>. Либо выключи сеть и открой страницу заново.
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-3">
+    <%= link_to "↻ Быстро", demos_offline_fallback_path,
+          class: "px-4 py-2 bg-slate-900 text-white rounded-md text-sm hover:bg-slate-800" %>
+    <%= link_to "🐢 Медленно (5 c)", demos_offline_fallback_path(slow: 5),
+          class: "px-4 py-2 bg-white border border-slate-300 rounded-md text-sm hover:bg-slate-50" %>
+    <% unless hotwire_native_app? %>
+      <%= link_to "← К списку демо", demos_path,
+            class: "px-4 py-2 bg-white border border-slate-300 rounded-md text-sm hover:bg-slate-50" %>
+    <% end %>
+  </div>
+</section>

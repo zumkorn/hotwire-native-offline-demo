@@ -1,0 +1,65 @@
+<% titles = { "image" => "Картинка", "audio" => "Аудио", "video" => "Видео", "native" => "Нативный плеер" } %>
+<% content_for :title, "Media — #{titles[@media_type]}" %>
+
+<section class="space-y-6">
+  <header class="space-y-2">
+    <p class="text-xs font-mono uppercase tracking-wider text-slate-500">Service Worker + Cache Storage</p>
+    <h1 class="text-3xl font-bold tracking-tight">Media — <%= titles[@media_type] %></h1>
+  </header>
+
+  <div class="grid grid-cols-3 gap-3">
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Server time</div>
+      <div class="mt-1 font-mono text-lg"><%= @server_time %></div>
+    </div>
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Request id</div>
+      <div class="mt-1 font-mono text-lg"><%= @request_id %></div>
+    </div>
+    <div class="p-4 bg-white border border-slate-200 rounded-lg">
+      <div class="text-xs uppercase tracking-wider text-slate-500">Visits</div>
+      <div class="mt-1 font-mono text-lg"><%= @visit_count %></div>
+    </div>
+  </div>
+
+  <figure class="space-y-2">
+    <% case @media_type %>
+    <% when "image" %>
+      <%= image_tag "/media/image.png",
+            alt: "Демо-картинка",
+            class: "w-full rounded-lg border border-slate-200 bg-white" %>
+      <figcaption class="text-xs font-mono text-slate-400">/media/image.png</figcaption>
+    <% when "audio" %>
+      <audio controls preload="metadata" class="w-full">
+        <source src="/media/audio.mp3" type="audio/mpeg">
+      </audio>
+      <figcaption class="text-xs font-mono text-slate-400">/media/audio.mp3</figcaption>
+    <% when "video" %>
+      <video controls preload="metadata" playsinline
+             class="w-full rounded-lg border border-slate-200 bg-black">
+        <source src="/media/video.mp4" type="video/mp4">
+      </video>
+      <figcaption class="text-xs font-mono text-slate-400">/media/video.mp4</figcaption>
+    <% when "native" %>
+      <video controls preload="metadata" playsinline
+             class="w-full rounded-lg border border-slate-200 bg-black">
+        <source src="/media/video.mp4" type="video/mp4">
+      </video>
+      <figcaption class="text-xs font-mono text-slate-400">/media/video.mp4</figcaption>
+      <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+        📱 В нативном приложении этот путь перехватывается <code class="font-mono">NavigatorDelegate</code>
+        и открывается нативный <code class="font-mono">AVPlayerViewController</code> поверх стека —
+        веб-страница не загружается. Здесь, в браузере, показан web-фолбэк.
+      </p>
+    <% end %>
+  </figure>
+
+  <div class="flex gap-3">
+    <% unless hotwire_native_app? %>
+      <%= link_to "← К списку media", demos_media_path,
+            class: "px-4 py-2 bg-white border border-slate-300 rounded-md text-sm hover:bg-slate-50" %>
+    <% end %>
+    <%= link_to "↻ Открыть снова", url_for,
+          class: "px-4 py-2 bg-slate-900 text-white rounded-md text-sm hover:bg-slate-800" %>
+  </div>
+</section>
